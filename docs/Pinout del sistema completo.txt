@@ -1,0 +1,91 @@
+====================================================================
+DIAGRAMA DE CONEXIONES Y PINOUT - SISTEMA IIoT CIBNOR
+====================================================================
+Alimentación Principal: Fuente de 12V DC
+
+COMPONENTES DEL SISTEMA:
+1. Microcontrolador ESP32 (DevKit)
+2. Sensor de Suelo NPKPHCTH-S (4 cables)
+3. Módulo Convertidor RS485 a TTL (XY-485)
+4. Regulador de Voltaje L7805 (12V a 5V)
+5. Capacitor Electrolítico 100 uF (Filtro de entrada)
+6. Capacitor Electrolítico 10 uF (Filtro de salida)
+
+--------------------------------------------------------------------
+1. ETAPA DE ALIMENTACIÓN (Regulador L7805)
+--------------------------------------------------------------------
+El sistema se alimenta con 12V DC. Para alimentar el ESP32 y el 
+convertidor, usamos un regulador L7805 para bajar el voltaje.
+
+* Fuente de 12V (+):  Conectado al PIN 1 (INPUT) del L7805
+* Fuente de 12V (-):  Conectado a GND (Tierra común del sistema)
+
+Filtros de voltaje (Capacitores):
+* Capacitor 100 uF: Conectado entre el PIN 1 (12V IN) y GND.
+                    (Ayuda a estabilizar el voltaje de entrada)
+* Capacitor 10 uF:  Conectado entre el PIN 3 (5V OUT) y GND.
+                    (Ayuda a filtrar el ruido de salida)
+
+* L7805 PIN 2 (GND): Conectado a la Tierra Común (GND).
+* L7805 PIN 3 (OUT): Entrega 5V DC hacia el ESP32.
+
+--------------------------------------------------------------------
+2. CONEXIONES AL MICROCONTROLADOR ESP32
+--------------------------------------------------------------------
+* Pin VIN (o 5V):  Recibe los 5V provenientes del L7805 (PIN 3).
+* Pin GND:         Conectado a la Tierra Común (GND del sistema).
+* Pin 3V3:         Entrega energía al Convertidor RS485 a TTL.
+* Pin D19 (GPIO19): Se configura como TX (Transmisión de datos).
+* Pin D18 (GPIO18): Se configura como RX (Recepción de datos).
+
+--------------------------------------------------------------------
+3. CONEXIONES AL CONVERTIDOR RS485 A TTL (Módulo XY-485)
+--------------------------------------------------------------------
+* VCC:  Conectado al pin 3V3 del ESP32. 
+        (NOTA: El módulo se alimenta con 3.3V para proteger 
+        los pines lógicos del ESP32).
+* GND:  Conectado a la Tierra Común (GND del sistema).
+* TXD:  Conectado al pin D19 del ESP32.
+* RXD:  Conectado al pin D18 del ESP32.
+* A+:   Conectado al cable Amarillo del sensor.
+* B-:   Conectado al cable Verde del sensor.
+
+--------------------------------------------------------------------
+4. CONEXIONES AL SENSOR DE SUELO NPKPHCTH-S (4 Cables)
+--------------------------------------------------------------------
+* Cable Rojo:    Conectado directamente a los 12V DC de la fuente.
+* Cable Negro:   Conectado a la Tierra Común (GND del sistema).
+* Cable Amarillo: Conectado al borne A+ del convertidor RS485.
+* Cable Verde:   Conectado al borne B- del convertidor RS485.
+
+--------------------------------------------------------------------
+	NOTAS IMPORTANTES Y ADVERTENCIAS DE SEGURIDAD 
+--------------------------------------------------------------------
+1. TIERRA COMÚN (GND): Es CRUCIAL que el GND de la fuente de 12V, 
+   el GND del L7805, el GND del ESP32, el GND del convertidor RS485 
+   y el cable negro del sensor estén TODOS unidos físicamente. 
+   Sin esta tierra común, la comunicación Modbus fallará y se 
+   pueden dañar los componentes.
+
+2. NIVELES LÓGICOS: 
+   - El sensor opera a 12V, pero el ESP32 opera a 3.3V.
+   - El módulo XY-485 hace la conversión física de forma segura.
+   - NUNCA conectes los pines TX o RX del ESP32 directamente al 
+     sensor o a los 12V, ya que quemarías el microcontrolador.
+
+3. SENTIDO DE TX Y RX:
+   - El TX del ESP32 (D19) debe ir al RXD del convertidor.
+   - El RX del ESP32 (D18) debe ir al TXD del convertidor.
+   (Esta configuración ya está aplicada en las conexiones de arriba).
+
+4. ALIMENTACIÓN DEL MÓDULO RS485:
+   Aunque el sensor usa 12V para su funcionamiento interno, 
+   el módulo XY-485 se alimenta con 3.3V desde el ESP32 para 
+   asegurar que las señales que viajan al ESP32 no excedan su
+   límite de voltaje (3.6V máximo).
+
+5. POLARIDAD RS485:
+   Si el sensor no responde (error de timeout en Modbus), 
+   el primer paso es invertir físicamente los cables A+ y B- 
+   (Amarillo y Verde) en el convertidor.
+====================================================================
